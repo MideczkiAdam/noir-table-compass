@@ -10,33 +10,87 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as BejelentkezesRouteImport } from './routes/bejelentkezes'
+import { Route as RegisztracioRouteImport } from './routes/regisztracio'
+import { Route as AuthenticatedFoglalasRouteImport } from './routes/_authenticated/foglalas'
+import { Route as AuthenticatedFoglalasaimRouteImport } from './routes/_authenticated/foglalasaim'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BejelentkezesRoute = BejelentkezesRouteImport.update({
+  id: '/bejelentkezes',
+  path: '/bejelentkezes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisztracioRoute = RegisztracioRouteImport.update({
+  id: '/regisztracio',
+  path: '/regisztracio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedFoglalasRoute = AuthenticatedFoglalasRouteImport.update({
+  id: '/foglalas',
+  path: '/foglalas',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedFoglalasaimRoute =
+  AuthenticatedFoglalasaimRouteImport.update({
+    id: '/foglalasaim',
+    path: '/foglalasaim',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/bejelentkezes': typeof BejelentkezesRoute
+  '/regisztracio': typeof RegisztracioRoute
+  '/foglalas': typeof AuthenticatedFoglalasRoute
+  '/foglalasaim': typeof AuthenticatedFoglalasaimRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/bejelentkezes': typeof BejelentkezesRoute
+  '/regisztracio': typeof RegisztracioRoute
+  '/foglalas': typeof AuthenticatedFoglalasRoute
+  '/foglalasaim': typeof AuthenticatedFoglalasaimRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/bejelentkezes': typeof BejelentkezesRoute
+  '/regisztracio': typeof RegisztracioRoute
+  '/_authenticated/foglalas': typeof AuthenticatedFoglalasRoute
+  '/_authenticated/foglalasaim': typeof AuthenticatedFoglalasaimRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    '/' | '/bejelentkezes' | '/regisztracio' | '/foglalas' | '/foglalasaim'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/bejelentkezes' | '/regisztracio' | '/foglalas' | '/foglalasaim'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/bejelentkezes'
+    | '/regisztracio'
+    | '/_authenticated/foglalas'
+    | '/_authenticated/foglalasaim'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  BejelentkezesRoute: typeof BejelentkezesRoute
+  RegisztracioRoute: typeof RegisztracioRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +102,63 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bejelentkezes': {
+      id: '/bejelentkezes'
+      path: '/bejelentkezes'
+      fullPath: '/bejelentkezes'
+      preLoaderRoute: typeof BejelentkezesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/regisztracio': {
+      id: '/regisztracio'
+      path: '/regisztracio'
+      fullPath: '/regisztracio'
+      preLoaderRoute: typeof RegisztracioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/foglalas': {
+      id: '/_authenticated/foglalas'
+      path: '/foglalas'
+      fullPath: '/foglalas'
+      preLoaderRoute: typeof AuthenticatedFoglalasRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/foglalasaim': {
+      id: '/_authenticated/foglalasaim'
+      path: '/foglalasaim'
+      fullPath: '/foglalasaim'
+      preLoaderRoute: typeof AuthenticatedFoglalasaimRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
+interface AuthenticatedRouteChildren {
+  AuthenticatedFoglalasRoute: typeof AuthenticatedFoglalasRoute
+  AuthenticatedFoglalasaimRoute: typeof AuthenticatedFoglalasaimRoute
+}
+
+const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedFoglalasRoute: AuthenticatedFoglalasRoute,
+  AuthenticatedFoglalasaimRoute: AuthenticatedFoglalasaimRoute,
+}
+
+const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
+  AuthenticatedRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  BejelentkezesRoute: BejelentkezesRoute,
+  RegisztracioRoute: RegisztracioRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

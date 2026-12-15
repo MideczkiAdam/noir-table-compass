@@ -33,7 +33,7 @@ use the editor.
 
 - Routing is TanStack Router (file routes in `src/routes`), not React Router or `src/pages`: the stack only supports it.
 - Pages, components and hooks never read data directly: they call `authService`, `reservationService` or `tableService` in `src/services`. Why: the mocks get swapped for the ASP.NET Core API by changing one line per service.
-- No backend code in this repo (no server functions, no Lovable Cloud): the API is built separately.
+- Lovable Cloud is enabled but unused: app data still goes only through `src/services` (mocks now, the separately built ASP.NET Core API later). Add no server functions or tables unless the user asks.
 - Only `src/services/mock/*` and `sessionStore.ts` touch localStorage; real HTTP goes through `src/services/apiClient.ts` only.
 - The session is browser-only, so routes under `src/routes/_authenticated` use `ssr: false` and the gate reads `getStoredSession()` in `beforeLoad`.
 - Room geometry, capacities and mergeable pairs live only in `src/data/layout.ts`; restaurant name and booking rules only in `src/data/restaurant.ts`.
